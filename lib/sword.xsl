@@ -24,6 +24,9 @@
   <variable name="type" select="/osis/osisText/header/work
     [@osisWork = /osis/osisText/@osisIDWork]
     /type/string()"/>
+  <variable name="isGenBook" as="xs:boolean" select="
+      /osis/osisText/header/work[@osisWork = /osis/osisText/@osisIDWork]
+      /type/@type = ('x-childrens-bible', 'x-generic-book')"/>
   <variable name="removedFeatureRefs" as="xs:string*" select="
       $MAINMOD_DOC/descendant::*[@osisID]
       [ancestor::div[@annotateType='x-feature'][@annotateRef='INT']]
@@ -126,6 +129,12 @@
     <attribute name="osisRef" select="if ($isMultiChapter)
                                       then tokenize($osisRef3, '-')[1]
                                       else $osisRef3"/>
+    <!-- Keep the full Scripture reference of GenBook links that are shortened
+    above, for use by chapterScopes.pm, which then removes this attribute. -->
+    <if test="$isGenBook and parent::reference and
+              ($isMultiChapter or $osisRef3 != $osisRef2)">
+      <attribute name="annotateRef" select="$osisRef2"/>
+    </if>
   </template>
 
   <!-- Cancel this conversion template and handle @osisRef in this stylesheet -->

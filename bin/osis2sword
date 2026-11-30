@@ -32,6 +32,8 @@ our ($SCRD, $MOD, $INPD, $MAINMOD, $MAININPD, $DICTMOD, $DICTINPD, $TMPDIR);
 our ($INOSIS, $SWORD_BIN, $MODULETOOLS_BIN, $XPC, $XML_PARSER,
     $UPPERCASE_DICTIONARY_KEYS, %CONV_PUB_SETS);
 
+require("$SCRD/lib/genbook/chapterScopes.pm");
+
 my $swtmp = &outdir() . '/sword';
 if (-e "$swtmp") {remove_tree("$swtmp");}
 make_path("$swtmp");
@@ -64,6 +66,10 @@ if ($SModDrv =~ /GenBook/) {
     &checkChildrensBibleStructure($INOSIS);
   }
   &runScript("$SCRD/lib/genbook/sword.xsl", \$INOSIS);
+
+  # Set ChapterScopes conf entry
+  my $chapterScopes = &chapterScopes(\$INOSIS);
+  if ($chapterScopes) {$Sconf->{"$MOD+ChapterScopes"} = $chapterScopes;}
 }
 
 # Apply CrossWire ModuleTools osis2sword.xsl

@@ -569,6 +569,7 @@ our %HELP = (
       ['KeySort', 'HELP(sfm2osis;config.conf;KeySort)' ],
       ['AudioCode', 'HELP(sfm2osis;config.conf;AudioCode)' ],
       ['Scope', 'HELP(convert;scope)' ],
+      ['ChapterScopes', 'The Bible scope of each General Book chapter which has parallel reference titles (such as those of Children\'s Bibles and Bible Stories). The xulsword front-end uses it to track the chapters together with Bibles. It is auto-generated as a JSON object on a single line. Each key is the order path of a chapter, where the first chapter of each parent is 1 and the introduction to a parent is 0. Each value is a space separated list of OSIS references. Example: `{"1/2/1":"Gen.1.26-Gen.1.31 Gen.2.7-Gen.2.22"}`' ],
     ], 1)],
   ]],
 
