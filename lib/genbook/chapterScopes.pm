@@ -115,8 +115,7 @@ sub chapterScope {
     if (!$last || !$block->isSameNode($last)) {
       push(@blocks, {
         'texts' => [],
-        'parallel' => $block->localname eq 'title' &&
-            $block->getAttribute('type') eq 'parallel',
+        'parallel' => $block->localname eq 'title',
       });
       $last = $block;
     }
