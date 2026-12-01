@@ -321,7 +321,7 @@ sub cbLookupError {
     ($ref) = ((grep(/^\Q$chap\E(\.|$)/, @refs)), @refs);
   }
 
-  my $text = ($ref ? &cbLocalReference($ref):'REFERENCE');
+  my $text = ($ref ? &cbLocalReference($ref, $insert):'REFERENCE');
   if ($ref && $insert) {$text .= "|$ref";}
 
   my $id = ($sfmP ? quotemeta($sfmP->{'id'}):'CHAPTER');
@@ -431,8 +431,13 @@ sub cbSFMFiles {
 # Returns a Scripture reference as text, using a book name from
 # CF_addScripRefLinks.txt. The name which is most used by existing title
 # references is chosen.
+#
+# If bookOnly is set, a reference to chapter 1 is taken to be a reference to
+# the whole book, whose text is only the name of the book. Such text can't be
+# parsed, so it must be given an explicit target: Genesis|Gen.1
 sub cbLocalReference {
   my $osisRef = shift;
+  my $bookOnly = shift;
 
   if ($osisRef !~ /^([^\.\-]+)\.(\d+)(?:\.(\d+)(?:\-\1\.\2\.(\d+))?)?$/) {return $osisRef;}
   my ($bk, $ch, $vs, $lv) = ($1, $2, $3, $4);
@@ -450,6 +455,8 @@ sub cbLocalReference {
     }
     close(CBCF);
   }
+
+  if ($bookOnly && $ch == 1 && !$vs) {return $name;}
 
   return "$name $ch" . ($vs ? ":$vs":'') . ($lv ? "-$lv":'');
 }
