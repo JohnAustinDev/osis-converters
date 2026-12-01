@@ -70,7 +70,9 @@ sub getSwordConf {
   my $scope = (&conf('ProjectType') =~ /^(bible|commentary)$/ &&
                $MOD eq $MAINMOD ? &getScopeXML($xml) : '');
 
-  my $chblCompanion = ($MOD =~ /^(\w{3,4})CB$/ ? $1 : '');
+  # A Companion set in config.conf takes precedence over this guess
+  my $chblCompanion = (!exists($swordConf{"$MOD+Companion"}) &&
+                       $MOD =~ /^(\w{3,4})CB$/ ? $1 : '');
 
   my $keysort = &conf('KeySort'); $keysort =~ s/(\[[^\]]*\]|\{[^\}]*\})//g;
 
