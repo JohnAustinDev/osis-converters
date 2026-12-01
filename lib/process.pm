@@ -112,8 +112,6 @@ sub processOSIS {
     &runScript("$SCRD/lib/writeCopyrightStatement.xsl", \$OSIS);
 
     &write_osisIDs(\$OSIS);
-
-    &checkAdjustCBImages(\$OSIS);
   }
 
   # Generic book OSIS: any general book (non-versified)
@@ -346,6 +344,11 @@ appears you have not duplicated this material in the glossary.",
         &Note("Found $tid in " . @{$aP}[0]->getAttribute('osisRef') . ". (DWFTOP)\n");
       }
     }
+  }
+
+  # Look up Children's Bible chapter images (requires Scripture references)
+  if ($MOD eq $MAINMOD && &conf('ProjectType') eq 'childrens_bible') {
+    &checkAdjustCBImages(\$OSIS);
   }
 
   # Add any cover images to the OSIS file
