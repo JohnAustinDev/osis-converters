@@ -39,7 +39,10 @@ sudo apt-get install -y fonts-symbola
 
 # Calibre 7 (Ubuntu 24 calibre has a package problem, so install from calibre-ebook.com)
 if [[ -z "$(which calibre)" ]]; then
-  sudo apt-get install -y qt6-base-dev libegl1 libopengl0 libxcb-cursor0
+  # Calibre's desktop integration requires xdg-utils and a desktop-directories
+  # dir, which headless systems (such as the Vagrant VM) do not have.
+  sudo apt-get install -y qt6-base-dev libegl1 libopengl0 libxcb-cursor0 xdg-utils
+  sudo mkdir -p /usr/share/desktop-directories
   sudo -v && wget --no-check-certificate -nv -O- https://download.calibre-ebook.com/linux-installer.sh | sudo sh /dev/stdin version=7.6.0
 fi
 calibre-customize -b $VCODE/calibre_plugin/OSIS-Input
