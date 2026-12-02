@@ -75,7 +75,7 @@
                   <value-of select="concat(
                       if (matches(., '^\p{L}')) then '/\b(\Q' else '/(\Q',
                       .,
-                      if (matches(., '\p{L}$')) then '\E)\b/i' else '\E)/i'
+                      if (matches(., '[\p{L}\p{M}]$')) then '\E)\b/i' else '\E)/i'
                     )"/>
                 </element>
               </when>
