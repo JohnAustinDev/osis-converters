@@ -1,19 +1,19 @@
 # This file is part of "osis-converters".
-# 
+#
 # Copyright 2019 John Austin (gpl.programs.info@gmail.com)
-#     
-# "osis-converters" is free software: you can redistribute it and/or 
-# modify it under the terms of the GNU General Public License as 
-# published by the Free Software Foundation, either version 2 of 
+#
+# "osis-converters" is free software: you can redistribute it and/or
+# modify it under the terms of the GNU General Public License as
+# published by the Free Software Foundation, either version 2 of
 # the License, or (at your option) any later version.
-# 
+#
 # "osis-converters" is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 # GNU General Public License for more details.
-# 
+#
 # You should have received a copy of the GNU General Public License
-# along with "osis-converters".  If not, see 
+# along with "osis-converters".  If not, see
 # <http://www.gnu.org/licenses/>.
 
 use strict;
@@ -57,12 +57,12 @@ my %CB_IMAGES = ('ot.1' => '015','ot.2' => '017','ot.3' => '019','ot.4' => '021'
 #     This is the Maps and pictures introduction (maybe just a title)
 #     <div type="chapter" osisID="Chapter"></div> (23 of these)
 #   </div>
-# </div> 
+# </div>
 sub checkChildrensBibleStructure {
   my $osis = shift;
-  
+
   &Log("\nCHECKING CHILDREN'S BIBLE STRUCTURE IN $osis...\n");
-  
+
   my $xml = $XML_PARSER->parse_file($osis);
   my @divs = &getCBDivs($xml);
   my $success = (@divs ? 1:0);
@@ -70,43 +70,43 @@ sub checkChildrensBibleStructure {
     &Note("Checking section #$x:");
     if (!&checkCBsection(@divs[$x], $x)) {$success = 0;}
   }
-  
+
   $success &= &checkAdjustCBImages(\$osis, 1);
-  
+
   if ($success) {&Note("There are no problems with the Children's Bible structure.");}
-  
+
   return $success;
 }
 
 sub getCBDivs {
   my $xml = shift;
-  
+
   my $success = 1;
   my @divs = ();
   my @books = $XPC->findnodes('/osis:osis/osis:osisText/osis:div', $xml);
   if (@books != 1) {&Error("Number of books divs is ".@books, "There should be a single div type='book'"); $success = 0;}
   if (@books[0]->getAttribute('type') ne 'book') {&Error("Book div type is '".@books[0]->getAttribute('type')."'", "The type should be 'book'"), $success = 0;}
   push (@divs, @books[0]);
-  
+
   my @sections = $XPC->findnodes('child::osis:div', @books[0]);
   if (@sections != @CB_SECTION_CHAPS) {&Error("Number of sections is ".@sections, "There should be ".@CB_SECTION_CHAPS." sections: book introduction, Old Testament, New Testament and images."), $success = 0;}
   push (@divs, @sections);
-  
+
   return ($success ? @divs:());
 }
 
 sub checkCBsection {
   my $s = shift;
   my $secnum = shift;
-  
+
   my $numchaps = @CB_SECTION_CHAPS[($secnum-1)];
-  
+
   my $success = 1;
   if ($s->getAttribute('type') ne 'majorSection') {&Error("Section type is '".$s->getAttribute('type')."'", "Section type should be 'majorSection'."), $success = 0;}
-  
+
   my @intro = $XPC->findnodes('descendant::text()[normalize-space()][1][not(ancestor::osis:div[@type="chapter"])]', $s);
   if (!@intro[0]) {&Error("<-Section introduction has no text.", "The introduction should at least be a title."), $success = 0;}
-  
+
   my @chaps = $XPC->findnodes('child::osis:div[@type="chapter"]', $s);
   if (@chaps != $numchaps) {
     if ($CB_TESTAMENTS{$secnum}) {
@@ -117,7 +117,7 @@ sub checkCBsection {
       $success = 0;
     }
   }
-  
+
   return $success;
 }
 
@@ -226,7 +226,7 @@ sub checkAdjustCBImages {
         $success = 0;
       }
       else {
-        &Warn($c->{'name'}." has no figure element.", "If this chapter should have a picture, see the image lookup errors of sfm2osis.");
+        &Warn($c->{'name'}." has no figure element.", "If this chapter should have a picture, see the image lookup messages of sfm2osis.");
       }
     }
     elsif (!$c->{'image'}) {
@@ -536,23 +536,23 @@ sub cbImages {
 sub getFigureLocalPath {
   my $f = shift;
   my $projdir = shift;
-  
+
   my $imgdir = ($projdir ? $projdir:$INPD).'/images';
-  
+
   if (!$f->hasAttribute('src')) {
     &Error("Figure \"$f\" has no src target", "The source location must be specified by the SFM \\fig tag.");
     return '';
   }
-  
+
   my $srcname = $f->getAttribute('src');
   if ($srcname !~ s/^\.*\/?images\///) {
     &Error("Figure \"$f\" src is not within the 'images' directory", "The source location must be within an 'images' directory.");
     return '';
   }
-  
+
   # If an image exists in the project's image directory, don't use a CB_Common image
   if (-e "$imgdir/$srcname") {return "$imgdir/$srcname";}
-  
+
   # $f may be a TEI node, and isChildrensBible() will error unless it's OSIS.
   # Projects with ARG_ChildrensBibleStyle=true also use the CB_Common images.
   if ( @{$XPC->findnodes('ancestor::osis:osis', $f)}[0] &&
@@ -568,7 +568,7 @@ sub getFigureLocalPath {
       return "$MAININPD/../CB_Common/images/ibt/$srcname";
     }
   }
-  
+
   return "$imgdir/$srcname";
 }
 
